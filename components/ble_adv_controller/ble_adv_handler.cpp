@@ -7,9 +7,10 @@
 #include "esphome/components/esp32_ble_tracker/esp32_ble_tracker.h"
 #endif
 
-static std::string format_hex(const uint8_t *data, size_t len) {
-  char buffer[format_hex_pretty_size(31)];
-  return format_hex_pretty_to(buffer, data, len);
+static std::string format_hex_pretty(const uint8_t *data, size_t len) {
+  char buffer[esphome::format_hex_pretty_size(31)];
+  esphome::format_hex_pretty_to(buffer, data, len);
+  return std::string(buffer);
 }
 
 namespace esphome {
