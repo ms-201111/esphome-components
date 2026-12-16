@@ -6,6 +6,11 @@
 #include "esphome/components/esp32_ble_tracker/esp32_ble_tracker.h"
 #endif
 
+static std::string format_hex(const uint8_t *data, size_t len) {
+  char buffer[format_hex_pretty_size(31)];
+  return format_hex_pretty_to(buffer, data, len);
+}
+
 namespace esphome {
 namespace bleadvcontroller {
 
@@ -205,7 +210,7 @@ uint16_t BleAdvHandler::add_to_advertiser(std::vector< BleAdvParam > & params) {
   for (auto & param : params) {
     this->packets_.emplace_back(BleAdvProcess(msg_id, std::move(param)));
     ESP_LOGD(TAG, "request start advertising - %ld: %s", msg_id, 
-                esphome::format_hex_pretty(param.get_full_buf(), param.get_full_len()).c_str());
+                format_hex(param.get_full_buf(), param.get_full_len()).c_str());
   }
   params.clear(); // As we moved the content, just to be sure no caller will re use it
   return this->id_count;
@@ -251,7 +256,7 @@ bool BleAdvHandler::identify_param(const BleAdvParam & param, bool ignore_ble_pa
       }
       encoder->encode(params, cmd, cont);
       BleAdvParam & fparam = params.back();
-      ESP_LOGD(TAG, "enc - %s", esphome::format_hex_pretty(fparam.get_full_buf(), fparam.get_full_len()).c_str());
+      ESP_LOGD(TAG, "enc - %s", format_hex(fparam.get_full_buf(), fparam.get_full_len()).c_str());
       if (std::equal(param.get_const_data_buf(), param.get_const_data_buf() + param.get_data_len(), fparam.get_data_buf())) {
         ESP_LOGI(TAG, "Decoded / Re-encoded with NO DIFF");
       } else {
@@ -268,7 +273,7 @@ bool BleAdvHandler::identify_param(const BleAdvParam & param, bool ignore_ble_pa
 void BleAdvHandler::on_raw_decode(std::string raw) {
   BleAdvParam param;
   param.from_hex_string(raw);
-  ESP_LOGD(TAG, "raw - %s", esphome::format_hex_pretty(param.get_full_buf(), param.get_full_len()).c_str());
+  ESP_LOGD(TAG, "raw - %s", format_hex(param.get_full_buf(), param.get_full_len()).c_str());
   this->identify_param(param, true);
 }
 #endif
@@ -297,7 +302,7 @@ void BleAdvHandler::capture(const esp32_ble_tracker::ESPBTDevice & device, bool 
   // Check if not already received in the last 300s
   auto idx = std::find(this->listen_packets_.begin(), this->listen_packets_.end(), param);
   if (idx == this->listen_packets_.end()) {
-    ESP_LOGD(TAG, "raw - %s", esphome::format_hex_pretty(param.get_full_buf(), param.get_full_len()).c_str());
+    ESP_LOGD(TAG, "raw - %s", format_hex(param.get_full_buf(), param.get_full_len()).c_str());
     param.duration_ = millis() + (uint32_t)rem_time * 1000;
     this->identify_param(param, ignore_ble_param);
     this->listen_packets_.emplace_back(std::move(param));
