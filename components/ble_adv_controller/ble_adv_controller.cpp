@@ -2,7 +2,6 @@
 #include "esphome/core/log.h"
 #include "esphome/core/hal.h"
 #include "esphome/core/application.h"
-#include "esphome/core/helpers.h"
 
 namespace esphome {
 namespace bleadvcontroller {
