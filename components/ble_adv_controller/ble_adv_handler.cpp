@@ -1,6 +1,7 @@
 #include "ble_adv_handler.h"
 #include "esphome/core/log.h"
 #include "esphome/core/hal.h"
+#include "esphome/core/helpers.h"
 
 #ifdef USE_ESP32_BLE_CLIENT
 #include "esphome/components/esp32_ble_tracker/esp32_ble_tracker.h"
